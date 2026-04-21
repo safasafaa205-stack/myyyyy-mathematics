@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>مقياس مدرسة التميز - النسخة النهائية للطباعة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #D4AF37; --pink-vibrant: #ad1457; --pink-soft: #fce4ec; --emerald: #004d40; }
+        body { margin: 0; padding: 0; background-color: #ffffff; font-family: 'Cairo', sans-serif; overflow: hidden; height: 100vh; }
+        
+        #math-space { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at center, #ffffff 0%, #fce4ec 100%); z-index: -1; }
+        .math-star { position: absolute; color: var(--pink-vibrant); font-weight: bold; opacity: 0.6; animation: travel 8s linear infinite; }
+        @keyframes travel { from { transform: scale(0.5); top: 50%; left: 50%; opacity: 0; } to { transform: translate(var(--tx), var(--ty)) scale(2); opacity: 0.8; } }
+
+        .container { width: 90%; max-width: 800px; margin: 5vh auto; background: rgba(255, 255, 255, 0.95); border-radius: 30px; padding: 35px; box-shadow: 0 20px 50px rgba(173, 20, 87, 0.15); border: 2px solid var(--gold); position: relative; z-index: 10; animation: floating 4s ease-in-out infinite; }
+        @keyframes floating { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .logo-box img { width: 110px; border-radius: 50%; border: 3px solid var(--gold); animation: rotateY 6s linear infinite; display: block; margin: 0 auto 20px; }
+        @keyframes rotateY { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+
+        input { padding: 12px; border-radius: 12px; border: 1.5px solid var(--pink-soft); text-align: center; margin: 8px; font-family: 'Cairo'; font-size: 13pt; }
+        .btn-main { background: var(--pink-vibrant); color: white; border: none; padding: 15px 40px; border-radius: 30px; cursor: pointer; font-weight: bold; font-size: 15pt; transition: 0.3s; }
+        
+        .opt-btn { width: 100%; padding: 15px; margin: 8px 0; border-radius: 12px; border: 2px solid var(--pink-soft); background: white; cursor: pointer; font-size: 15pt; transition: 0.3s; color: var(--emerald); font-weight: bold; text-align: center; }
+        .opt-btn:hover { background: var(--pink-vibrant); color: white; }
+
+        /* أيقونة سرية */
+        #secret-icon { position: fixed; bottom: 15px; right: 15px; width: 30px; height: 30px; background: transparent; cursor: pointer; z-index: 1000; color: #eee; }
+        
+        /* لوحة المعلم */
+        #admin-panel { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 2000; padding: 40px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 25px; font-family: 'Amiri'; table-layout: fixed; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: center; font-size: 13pt; word-wrap: break-word; }
+        th { background: var(--emerald); color: var(--gold); }
+
+        /* --- كود حل مشكلة القص في الطباعة --- */
+        @media print {
+            @page { size: landscape; margin: 0.5cm; }
+            .no-print, #secret-icon, .btn-main, button { display: none !important; }
+            body { background: white; overflow: visible; height: auto; }
+            #admin-panel { display: block !important; position: static; width: 100%; padding: 0; }
+            table { width: 100%; border: 1px solid #000; }
+            th, td { border: 1px solid #000; font-size: 11pt; padding: 8px; }
+            h1, p { color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="math-space"></div>
+<div id="secret-icon" onclick="openAdmin()">★</div>
+
+<div class="container no-print">
+    <div class="logo-box"><img src="https://i.ibb.co/7dPVZDmS/IMG-20260219-WA0000.jpg"></div>
+    
+    <div id="screen-start">
+        <h1 style="text-align:center; color: var(--emerald);">مقياس التشخيص الرياضي المتقدم</h1>
+        <center>
+            <input type="text" id="sName" placeholder="الاسم الرباعي للطالب/ة" style="width:85%"><br>
+            <input type="text" id="sSec" placeholder="الشعبة" style="width:35%">
+            <input type="text" value="الصف التاسع" readonly style="width:35%"><br><br>
+            <button class="btn-main" onclick="startQuiz()">ابدأ المقياس التشخيصي</button>
+        </center>
+    </div>
+
+    <div id="screen-quiz" style="display:none;">
+        <div id="q-text" style="font-size: 18pt; text-align: center; font-weight: bold; margin-bottom: 25px; color: var(--emerald);"></div>
+        <div id="options-area"></div>
+    </div>
+
+    <div id="screen-end" style="display:none; text-align: center;">
+        <h2 style="color:var(--pink-vibrant);">تم اكتمال التشخيص بنجاح</h2>
+        <p style="font-family: 'Amiri'; font-size: 15pt;">سيتم تحليل النتائج وتقديمها للمعلمة صفاء المصري.</p>
+        <button class="btn-main" onclick="location.reload()">طالب جديد</button>
+    </div>
+</div>
+
+<div id="admin-panel">
+    <center>
+        <h1 style="color:var(--emerald); margin-bottom:0;">لوحة المعلمة صفاء المصري - تحليل التحصيل والموهبة</h1>
+        <p style="font-family:'Amiri'; font-weight:bold;">بإشراف: صفاء المصري & المرشدة دعاء بلعاوي</p>
+    </center>
+    <table id="resultsTable">
+        <thead>
+            <tr>
+                <th style="width:15%">الاسم</th>
+                <th style="width:7%">الشعبة</th>
+                <th style="width:7%">النسبة</th>
+                <th style="width:12%">التصنيف</th>
+                <th style="width:25%">التحليل التربوي</th>
+                <th style="width:34%">البرنامج المقترح</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+    <center class="no-print"><button class="btn-main" style="margin-top:20px" onclick="window.print()">طباعة السجل الكامل</button></center>
+</div>
+
+<script>
+    // النجوم الرياضية
+    const space = document.getElementById('math-space');
+    const symbols = ['π', '∑', '∞', '√x', '∫', 'Δ', '≈', 'f(x)', 'x²', 'sin'];
+    for(let i=0; i<40; i++) {
+        let span = document.createElement('span');
+        span.className = 'math-star'; span.innerHTML = symbols[Math.floor(Math.random()*symbols.length)];
+        span.style.setProperty('--tx', (Math.random()*1200 - 600)+'px');
+        span.style.setProperty('--ty', (Math.random()*1200 - 600)+'px');
+        span.style.left = '50%'; span.style.top = '50%';
+        span.style.animationDelay = (Math.random()*8)+'s'; space.appendChild(span);
+    }
+
+    function getAnalysis(score) {
+        if(score >= 86) return { cat: "متفوق / موهوب", diag: "قدرات ذهنية عليا، استدلال تجريدي مرتفع، وسرعة في الربط المنطقي.", rec: "برنامج 'الإثراء النوعي': أولمبياد الرياضيات، حل مسائل مفتوحة، وقيادة علمية." };
+        if(score >= 60) return { cat: "متوسط التحصيل", diag: "امتلاك المهارات الأساسية مع وجود فجوات في المرونة الذهنية أثناء حل المسائل المركبة.", rec: "برنامج 'التمكين': التدريب على استراتيجيات حل المشكلات وتحويل النصوص لرموز." };
+        return { cat: "ضعف تحصيل", diag: "صعوبات في التجريد الرياضي، وبطء استرجاع العمليات، وضعف التفكير الانعكاسي.", rec: "برنامج 'العلاج المعرفي': استخدام المحسوسات، تبسيط الخطوات، وتكثيف التدريبات العلاجية." };
+    }
+
+    const qs = ["أكتشف القاعدة الرياضية للأنماط المعقدة بسرعة.", "أطبق القوانين الرياضية في مواقف حياتية جديدة.", "أربط بين الجبر والهندسة في حل المسألة الواحد.", "أستنتج علاقات رياضية لم تذكر في المعطيات.", "أبسط المسائل الطويلة إلى خطوات منطقية متسلسلة.", "أتبع تسلسلاً ذهنياً منظماً للوصول إلى المطلوب.", "أميز بسهولة بين المعطيات الضرورية والمشتتات.", "أقدم تبريراً منطقياً لكل خطوة حسابية.", "أستخدم لغة الرموز بدقة عالية في صياغة الحل.", "أنتقد الحلول الرياضية غير المنطقية وأحدد الخلل.", "أستخدم الاستنتاج الرياضي للوصول لنتائج دقيقة.", "أقيم صحة الفرضيات الرياضية قبل اعتماد الحل.", "أحل المسألة بأكثر من طريقة (رسم، جبر، تخمين).", "أغير استراتيجية الحل إذا كانت غير مجدية.", "أستمتع بحل المسائل المفتوحة التي تتطلب إبداعاً.", "أتوقع الناتج التقريبي للمسألة قبل البدء بالحساب.", "أعدل تفكيري بمرونة عند ظهور معطى جديد.", "أفكر عكسياً من المطلوب للوصول إلى المعطيات.", "أتحقق من صحة النتائج عبر عكس خطوات الحل.", "أدرك العمليات التبادلية ببراعة.", "أحول النص اللفظي إلى تمثيل رياضي دقيق.", "أصل للحل بأقصر الطرق الممكنة وأقل جهد.", "أمتلك حساً رياضياً لكشف الخطأ فوراً.", "أحذف الخطوات الروتينية لتوفير الوقت الذهني.", "أعالج المعلومات الرمزية والعددية بسرعة فائقة."];
+
+    let current = 0; let total = 0;
+
+    function startQuiz() {
+        if(!document.getElementById('sName').value) return alert("سجل الاسم أولاً");
+        document.getElementById('screen-start').style.display = 'none';
+        document.getElementById('screen-quiz').style.display = 'block';
+        showQ();
+    }
+
+    function showQ() {
+        document.getElementById('q-text').innerText = qs[current];
+        const opts = document.getElementById('options-area');
+        opts.innerHTML = `<button class="opt-btn" onclick="next(4)">دائماً</button><button class="opt-btn" onclick="next(3)">غالباً</button><button class="opt-btn" onclick="next(2)">أحياناً</button><button class="opt-btn" onclick="next(1)">نادراً</button>`;
+    }
+
+    function next(p) {
+        total += p; current++;
+        if(current < qs.length) showQ();
+        else {
+            const result = getAnalysis(total);
+            let data = JSON.parse(localStorage.getItem('final_results') || '[]');
+            data.push({name: document.getElementById('sName').value, sec: document.getElementById('sSec').value, score: total, ...result});
+            localStorage.setItem('final_results', JSON.stringify(data));
+            document.getElementById('screen-quiz').style.display = 'none';
+            document.getElementById('screen-end').style.display = 'block';
+        }
+    }
+
+    function openAdmin() {
+        if(prompt("رمز المعلمة:") === "2026") {
+            const data = JSON.parse(localStorage.getItem('final_results') || '[]');
+            const body = document.getElementById('tableBody');
+            body.innerHTML = data.map(r => `<tr><td><b>${r.name}</b></td><td>${r.sec}</td><td>${r.score}%</td><td>${r.cat}</td><td style="text-align:right">${r.diag}</td><td style="text-align:right">${r.rec}</td></tr>`).join('');
+            document.getElementById('admin-panel').style.display = 'block';
+        }
+    }
+</script>
+</body>
+</html>
